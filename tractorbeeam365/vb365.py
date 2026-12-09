@@ -135,7 +135,10 @@ def ensure_token() -> None:
                 _fetch_token(refresh=True)
                 return
             except Exception:
-                pass
+                # Refresh token is dead (expired/invalid) - drop it so future
+                # calls don't keep retrying a doomed refresh grant and doubling
+                # up requests against the token endpoint's rate limit.
+                _token["refresh"] = None
         _fetch_token(refresh=False)
 
 
